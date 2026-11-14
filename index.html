@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forma Koleksiyonu</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f5f1;--card:#fff;--text:#1c1c1a;--muted:#6b6a64;--line:#dcdacf;--accent:#c8102e;--chip:#eeece4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#212120;--text:#f1efe8;--muted:#a3a198;--line:#3a3935;--accent:#ff5468;--chip:#2c2b28}}
+:root[data-theme="dark"]{--bg:#161615;--card:#212120;--text:#f1efe8;--muted:#a3a198;--line:#3a3935;--accent:#ff5468;--chip:#2c2b28}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+h1{margin:0;font-size:25px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:600}
+.btn.ghost{background:var(--chip);color:var(--text)}
+.btn.danger{background:#b3261e}
+.note{background:var(--chip);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--muted);margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.stat b{display:block;font-size:22px}.stat span{color:var(--muted);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+input,select,textarea{font:inherit;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0;width:100%}
+.bar input{flex:1 1 200px;width:auto}.bar select{width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer}
+.pic{height:200px;background:var(--chip);position:relative}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.cnt{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;border-radius:99px;padding:1px 8px}
+.info{padding:11px 14px}.info h3{margin:0 0 2px;font-size:16px}.info p{margin:0;color:var(--muted);font-size:13px}
+.tag{display:inline-block;margin:8px 4px 0 0;padding:2px 9px;border-radius:99px;font-size:12px;background:var(--chip);color:var(--muted)}
+.tag.sig{background:var(--accent);color:#fff}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+dialog{border:none;border-radius:16px;padding:0;max-width:680px;width:calc(100% - 24px);max-height:92vh;background:var(--card);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.pad{padding:18px}.pad h2{margin:0 0 12px;font-size:20px}
+.main{width:100%;max-height:420px;object-fit:contain;background:var(--chip);border-radius:10px;display:block}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.thumbs img{width:56px;height:56px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent}
+.thumbs img.on{border-color:var(--accent)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+dt{color:var(--muted)}dd{margin:0}
+.row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.radios{display:flex;gap:10px}.radios label{margin:0;display:flex;align-items:center;gap:6px;color:var(--text);background:var(--chip);padding:8px 14px;border-radius:10px;cursor:pointer}
+.radios input{width:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:var(--chip);border-radius:99px;padding:3px 6px 3px 12px;font-size:13px}
+.chip button{border:0;background:none;color:var(--muted);font-size:16px}
+.ph{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ph div{position:relative}.ph img{width:70px;height:70px;object-fit:cover;border-radius:8px;display:block}
+.ph button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#b3261e;color:#fff;line-height:1}
+.err{color:#b3261e;font-size:14px;margin-top:10px;min-height:20px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Forma Koleksiyonu</h1><button class="btn" id="addBtn">+ Forma Ekle</button></div>
+  <div class="note hide" id="note"></div>
+  <div class="stats" id="stats"></div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Takım, oyuncu, imzalayan ara...">
+    <select id="fo"></select><select id="ft"></select>
+    <select id="fs"><option value="">İmza: hepsi</option><option value="1">İmzalı</option><option value="0">İmzasız</option></select>
+    <select id="fi"><option value="">İddaa: hepsi</option><option value="1">İddadan kazanılan</option><option value="0">Diğer</option></select>
+  </div>
+  <div class="grid" id="grid"><div class="empty">Yükleniyor...</div></div>
+</div>
+
+<dialog id="view"></dialog>
+
+<dialog id="add"><div class="pad">
+  <h2>Yeni Forma Ekle</h2>
+  <label>Takım *</label><input id="a_team" placeholder="Örn: Galatasaray">
+  <div class="two"><div><label>Sezon</label><input id="a_season" placeholder="2023/24"></div>
+  <div><label>Tip</label><select id="a_type"><option>İç saha</option><option>Deplasman</option><option>Üçüncü</option><option>Kaleci</option><option>Diğer</option></select></div></div>
+  <div class="two"><div><label>Oyuncu</label><input id="a_player"></div><div><label>Numara</label><input id="a_number" inputmode="numeric"></div></div>
+  <div class="two"><div><label>Marka</label><input id="a_brand"></div><div><label>Beden</label><input id="a_size"></div></div>
+  <div class="two"><div><label>Durum</label><select id="a_cond"><option>Yeni</option><option>Çok iyi</option><option>İyi</option><option>Kullanılmış</option></select></div>
+  <div><label>Sahibi *</label><input id="a_owner" list="owners" placeholder="Kimin forması?"><datalist id="owners"></datalist></div></div>
+
+  <label>İmzalayanlar (birden fazla ekleyebilirsin)</label>
+  <div style="display:flex;gap:8px"><input id="a_sig" placeholder="İmzalayan kişi"><button class="btn ghost" id="sigAdd" type="button">Ekle</button></div>
+  <div class="chips" id="sigs"></div>
+
+  <label>İddadan mı kazanıldı?</label>
+  <div class="radios"><label><input type="radio" name="id" value="1">Evet</label><label><input type="radio" name="id" value="0" checked>Hayır</label></div>
+  <div id="iddaaBox" class="hide two">
+    <div><label>Kimden? *</label><input id="a_from"></div>
+    <div><label>Hangi iddadan? *</label><input id="a_which" placeholder="Örn: Derbi tahmini"></div>
+  </div>
+
+  <label>Not</label><textarea id="a_note" rows="2"></textarea>
+  <label>Fotoğraflar * (en az 1, en fazla 10)</label>
+  <input id="a_files" type="file" accept="image/*" multiple>
+  <div class="ph" id="ph"></div>
+  <div class="err" id="err"></div>
+  <div class="row"><button class="btn" id="save">Kaydet</button><button class="btn ghost" id="cancel">Vazgeç</button></div>
+</div></dialog>
+
+<dialog id="pw"><div class="pad"><h2>Grup şifresi</h2><p style="color:var(--muted);font-size:14px;margin:0 0 10px">Forma eklemek veya silmek için grup şifresini gir. Bu cihazda hatırlanır.</p><input id="pwIn" type="password" autocomplete="off"><div class="err" id="pwErr"></div><div class="row"><button class="btn" id="pwOk">Tamam</button><button class="btn ghost" id="pwNo">Vazgeç</button></div></div></dialog>
+
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CFG=window.FORMA_CONFIG||{};
+const API=CFG.url+"/rest/v1",ST=CFG.url+"/storage/v1",BUCKET="forma-foto",PK="forma-pass";
+const H={apikey:CFG.key};
+const photoUrl=p=>ST+"/object/public/"+BUCKET+"/"+p;
+let items=[],pend=[],sigs=[],pwRes=null;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+function note(m){const n=$("#note");n.textContent=m;n.classList.toggle("hide",!m)}
+
+/* ---------- Supabase ---------- */
+async function api(path,opt={}){
+  const r=await fetch(API+path,{...opt,headers:{...H,"Content-Type":"application/json",...(opt.headers||{})}});
+  if(!r.ok){let m="";try{m=(await r.json()).message||""}catch(e){}throw new Error(m||String(r.status))}
+  return r.status===204?null:r.json();
+}
+async function load(){
+  try{
+    const rows=await api("/jerseys?select=id,created_at,data&order=created_at.desc");
+    items=rows.map(r=>({...r.data,id:r.id,created:Date.parse(r.created_at)}));note("");render();
+  }catch(e){note("Veriler yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.");render()}
+}
+async function upload(blob){
+  const path=(crypto.randomUUID?crypto.randomUUID():Date.now()+""+Math.random().toString(36).slice(2))+".jpg";
+  const r=await fetch(ST+"/object/"+BUCKET+"/"+path,{method:"POST",headers:{...H,"Content-Type":"image/jpeg"},body:blob});
+  if(!r.ok)throw new Error("upload");
+  return path;
+}
+
+/* ---------- grup şifresi ---------- */
+const checkPass=p=>api("/rpc/check_pass",{method:"POST",body:JSON.stringify({p})});
+function askPass(){return new Promise(res=>{
+  pwRes=res;$("#pwIn").value="";$("#pwErr").textContent="";$("#pw").showModal();
+  const done=v=>{const r=pwRes;pwRes=null;if(r)r(v);$("#pw").close()};
+  $("#pwNo").onclick=()=>done(null);
+  $("#pwOk").onclick=async()=>{const v=$("#pwIn").value;
+    try{if(await checkPass(v)){lsSet(PK,v);done(v)}else $("#pwErr").textContent="Şifre yanlış."}
+    catch(e){$("#pwErr").textContent="Kontrol edilemedi, tekrar dene."}};
+})}
+$("#pw").addEventListener("close",()=>{if(pwRes){pwRes(null);pwRes=null}});
+async function getPass(){
+  const p=lsGet(PK);
+  if(p){try{if(await checkPass(p))return p}catch(e){return p}lsDel(PK)}
+  return askPass();
+}
+
+/* ---------- liste ---------- */
+const uniq=k=>[...new Set(items.map(d=>d[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"tr"));
+function fill(sel,label,vals){const c=$(sel).value;$(sel).innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join("");$(sel).value=c}
+function render(){
+  fill("#fo","Sahip: hepsi",uniq("owner"));fill("#ft","Takım: hepsi",uniq("team"));
+  $("#owners").innerHTML=uniq("owner").map(v=>`<option value="${esc(v)}">`).join("");
+  const q=$("#q").value.toLowerCase(),o=$("#fo").value,t=$("#ft").value,s=$("#fs").value,i=$("#fi").value;
+  const L=items.filter(d=>(!o||d.owner===o)&&(!t||d.team===t)&&(s===""||(s==="1")===!!(d.signers&&d.signers.length))&&(i===""||(i==="1")===!!(d.iddaa&&d.iddaa.won))&&(!q||[d.team,d.player,d.season,d.owner,d.brand,(d.signers||[]).join(" ")].join(" ").toLowerCase().includes(q)));
+  $("#stats").innerHTML=[[items.length,"Toplam forma"],[items.filter(d=>d.signers&&d.signers.length).length,"İmzalı"],[items.filter(d=>d.iddaa&&d.iddaa.won).length,"İddadan"],[uniq("owner").length,"Koleksiyoner"]].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+  $("#grid").innerHTML=L.length?L.map(d=>`<div class="card" data-id="${esc(d.id)}"><div class="pic"><img src="${esc(photoUrl(d.photos[0]))}" alt="" loading="lazy">${d.photos.length>1?`<span class="cnt">${d.photos.length} foto</span>`:""}</div><div class="info"><h3>${esc(d.team)}</h3><p>${esc([d.season,d.type,d.owner].filter(Boolean).join(" · "))}</p>${d.signers&&d.signers.length?`<span class="tag sig">İmzalı (${d.signers.length})</span>`:`<span class="tag">İmzasız</span>`}${d.iddaa&&d.iddaa.won?`<span class="tag">İddadan</span>`:""}</div></div>`).join(""):`<div class="empty">${items.length?"Sonuç bulunamadı.":"Henüz forma yok. Sağ üstten ilk formayı ekle!"}</div>`;
+}
+["#q","#fo","#ft","#fs","#fi"].forEach(s=>$(s).addEventListener("input",render));
+
+/* ---------- detay ---------- */
+$("#grid").addEventListener("click",e=>{
+  const c=e.target.closest(".card");if(!c)return;
+  const d=items.find(x=>x.id===c.dataset.id);if(!d)return;
+  const row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:"";
+  const sg=d.signers&&d.signers.length?d.signers.map(esc).join(", "):"İmzasız";
+  const id=d.iddaa&&d.iddaa.won?`Evet. Kimden: ${esc(d.iddaa.from)}. İddia: ${esc(d.iddaa.which)}`:"";
+  $("#view").innerHTML=`<div class="pad"><h2>${esc(d.team)}</h2><img class="main" id="mainImg" src="${esc(photoUrl(d.photos[0]))}" alt=""><div class="thumbs">${d.photos.map((p,i)=>`<img src="${esc(photoUrl(p))}" class="${i?"":"on"}" alt="">`).join("")}</div>
+  <dl>${row("Sezon",esc(d.season))}${row("Tip",esc(d.type))}${row("Oyuncu",esc(d.player&&d.number?d.player+" #"+d.number:d.player))}${row("Marka",esc(d.brand))}${row("Beden",esc(d.size))}${row("Durum",esc(d.condition))}${row("İmzalayan",sg)}${row("İddadan kazanıldı",id)}${row("Sahibi",esc(d.owner))}${row("Not",esc(d.note))}</dl>
+  <div class="err" id="vErr"></div><div class="row"><button class="btn ghost" id="vClose">Kapat</button><button class="btn danger" id="vDel">Sil</button></div></div>`;
+  $("#view").showModal();
+  $("#vClose").onclick=()=>$("#view").close();
+  $("#view .thumbs").onclick=ev=>{const im=ev.target.closest("img");if(!im)return;$("#mainImg").src=im.src;document.querySelectorAll("#view .thumbs img").forEach(x=>x.classList.toggle("on",x===im))};
+  const del=$("#vDel");let ask=false;
+  del.onclick=async()=>{
+    if(!ask){ask=true;del.textContent="Emin misin? Evet, sil";return}
+    const p=await getPass();if(!p){ask=false;del.textContent="Sil";return}
+    try{await api("/rpc/delete_jersey",{method:"POST",body:JSON.stringify({p,jid:d.id})});$("#view").close();await load()}
+    catch(x){ask=false;del.textContent="Sil";$("#vErr").textContent="Silinemedi, tekrar dene."}
+  };
+});
+$("#view").addEventListener("click",e=>{if(e.target.id==="view")e.target.close()});
+
+/* ---------- ekleme ---------- */
+function drawSigs(){$("#sigs").innerHTML=sigs.map((s,i)=>`<span class="chip">${esc(s)} <button data-i="${i}" type="button">×</button></span>`).join("")}
+function addSig(){const v=$("#a_sig").value.trim();if(v&&!sigs.includes(v))sigs.push(v);$("#a_sig").value="";drawSigs()}
+$("#sigAdd").onclick=addSig;
+$("#a_sig").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addSig()}});
+$("#sigs").onclick=e=>{const b=e.target.closest("button");if(b){sigs.splice(+b.dataset.i,1);drawSigs()}};
+document.querySelectorAll('input[name="id"]').forEach(r=>r.onchange=()=>$("#iddaaBox").classList.toggle("hide",document.querySelector('input[name="id"]:checked').value!=="1"));
+function drawPh(){$("#ph").innerHTML=pend.map((p,i)=>`<div><img src="${p.url}" alt=""><button data-i="${i}" type="button">×</button></div>`).join("")}
+$("#ph").onclick=e=>{const b=e.target.closest("button");if(b){URL.revokeObjectURL(pend[+b.dataset.i].url);pend.splice(+b.dataset.i,1);drawPh()}};
+async function shrink(f){
+  const bmp=await createImageBitmap(f);const k=Math.min(1,1000/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,"image/jpeg",0.8));
+}
+$("#a_files").onchange=async e=>{
+  const fs=[...e.target.files];e.target.value="";$("#err").textContent="";
+  for(const f of fs){
+    if(pend.length>=10){$("#err").textContent="En fazla 10 fotoğraf eklenebilir.";break}
+    try{const b=await shrink(f);pend.push({blob:b,url:URL.createObjectURL(b)})}catch(x){$("#err").textContent="Bir fotoğraf okunamadı."}
+  }
+  drawPh();
+};
+function openAdd(){
+  ["team","season","player","number","brand","size","owner","sig","from","which","note"].forEach(k=>$("#a_"+k).value="");
+  pend.forEach(p=>URL.revokeObjectURL(p.url));pend=[];sigs=[];drawPh();drawSigs();$("#err").textContent="";
+  document.querySelector('input[name="id"][value="0"]').checked=true;$("#iddaaBox").classList.add("hide");
+  $("#add").showModal();
+}
+$("#addBtn").onclick=async()=>{const p=await getPass();if(p)openAdd()};
+$("#cancel").onclick=()=>$("#add").close();
+$("#save").onclick=async()=>{
+  const err=m=>{$("#err").textContent=m};addSig();
+  const team=$("#a_team").value.trim(),owner=$("#a_owner").value.trim(),won=document.querySelector('input[name="id"]:checked').value==="1";
+  const from=$("#a_from").value.trim(),which=$("#a_which").value.trim();
+  if(!team)return err("Takım adını yaz.");if(!owner)return err("Formanın sahibini yaz.");
+  if(won&&(!from||!which))return err("İddadan kazanıldıysa kimden ve hangi iddadan olduğunu yaz.");
+  if(!pend.length)return err("En az 1 fotoğraf ekle.");
+  const p=await getPass();if(!p)return err("Kaydetmek için grup şifresi gerekli.");
+  const btn=$("#save");btn.disabled=true;btn.textContent="Kaydediliyor...";err("");
+  try{
+    const photos=[];for(const x of pend)photos.push(await upload(x.blob));
+    const d={team,owner,season:$("#a_season").value.trim(),type:$("#a_type").value,player:$("#a_player").value.trim(),number:$("#a_number").value.trim(),brand:$("#a_brand").value.trim(),size:$("#a_size").value.trim(),condition:$("#a_cond").value,signers:[...sigs],iddaa:won?{won:true,from,which}:{won:false},note:$("#a_note").value.trim(),photos};
+    await api("/rpc/add_jersey",{method:"POST",body:JSON.stringify({p,d})});
+    $("#add").close();await load();
+  }catch(e){
+    if(/yanlis_sifre/.test(e.message)){lsDel(PK);err("Şifre geçersiz, tekrar dene.")}
+    else err("Kaydedilemedi, biraz sonra tekrar dene.");
+  }
+  btn.disabled=false;btn.textContent="Kaydet";
+};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+load();
+</script>
+</body>
+</html>
